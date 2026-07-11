@@ -1,0 +1,31 @@
+services:
+  # 1. FastAPI Backend & A2A Daemon (/analyze)
+  - type: web
+    name: ordinary-ai-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 2
+    envVars:
+      - key: BASE_RPC_URL
+        value: https://mainnet.base.org
+      - key: ZEROX_API_KEY
+        sync: false
+      - key: LIFI_API_KEY
+        sync: false
+      - key: PYTHONUNBUFFERED
+        value: true
+
+  # 2. Next.js Single-Screen Verification Pad
+  - type: web
+    name: ordinary-ai-frontend
+    env: node
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: ordinary-ai-backend
+          envVarKey: RENDER_EXTERNAL_URL

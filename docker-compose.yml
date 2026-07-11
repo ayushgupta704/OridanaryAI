@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # 1. FastAPI Verification & A2A Daemon (/analyze & /api/v1/verification/route-evidence)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ordinary-ai-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PROJECT_NAME=OrdinaryAI
+      - BASE_RPC_URL=https://mainnet.base.org
+      - ZEROX_API_KEY=${ZEROX_API_KEY:-b461db97-c506-45ae-9539-06e55835184d}
+      - LIFI_API_KEY=${LIFI_API_KEY:-77dc5d14-2ca2-4840-b1b8-a557298ffd6d.27d4c9a6-69b5-483b-aa07-605480812a0b}
+      - DATABASE_URL=sqlite:///./ordinary_ai.db
+    restart: always
+
+  # 2. Next.js Single-Screen Verification Pad (Frontend)
+  frontend:
+    image: node:20-alpine
+    container_name: ordinary-ai-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - backend
+    restart: always
