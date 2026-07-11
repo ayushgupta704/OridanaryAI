@@ -12,7 +12,7 @@ import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer 
 } from "recharts";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 const peerComparisonData = [
   { metric: "Gas / Tx ($)", user: 9.0, medianPeer: 18.0, top10Peer: 5.0 },
