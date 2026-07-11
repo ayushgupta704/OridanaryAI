@@ -6,7 +6,7 @@ import uuid
 
 # Configs & Models
 from app.core.config import settings
-from app.database.models import User, PortfolioSnapshot, TransactionRecord, BehaviorPattern, ExecutionScoreRecord, Recommendation
+from app.database.models import User, PortfolioSnapshot, TransactionRecord, BehaviorPattern, ExecutionScoreRecord, Recommendation, BillingTopupReceipt
 
 # Services
 from app.services.ai_provider import AIProvider
@@ -329,8 +329,12 @@ async def get_today_intelligence(payload: dict, db: Session = Depends(get_db)):
 async def get_trade_decision(payload: dict, db: Session = Depends(get_db)):
     wallet = payload.get("wallet_address", "0x71C...89A0").lower()
     from_token = payload.get("from_token", "USDC")
-    to_token = payload.get("to_token", "ETH")
-    amount = float(payload.get("amount", 5000.0))
+    try:
+        amount = float(payload.get("amount", 5000.0))
+        if amount <= 0 or amount > 100000000.0:
+            raise HTTPException(status_code=400, detail="Amount must be positive and within allowable trading bounds")
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid numerical amount format")
     
     db_user = db.exec(select(User).where(User.wallet_address == wallet)).first()
     if not db_user:
@@ -495,12 +499,26 @@ async def analyze_swap_for_croo_agent(payload: dict):
 @app.post("/api/billing/topup")
 async def topup_credits(payload: dict, db: Session = Depends(get_db)):
     wallet = payload.get("wallet_address")
-    amount = float(payload.get("amount", 10.00))
-    tx_hash = payload.get("tx_hash", "")
     if not wallet:
         raise HTTPException(status_code=400, detail="Missing wallet_address")
-    if tx_hash and (not str(tx_hash).startswith("0x") or len(str(tx_hash)) != 66):
-        raise HTTPException(status_code=400, detail="Invalid Base L2 transaction hash format")
+    try:
+        amount = float(payload.get("amount", 10.00))
+        if amount <= 0 or amount > 1000.00:
+            raise HTTPException(status_code=400, detail="Top-up amount must be between $0.01 and $1,000")
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid numerical top-up amount format")
+        
+    tx_hash = payload.get("tx_hash", "")
+    if tx_hash:
+        if not str(tx_hash).startswith("0x") or len(str(tx_hash)) != 66:
+            raise HTTPException(status_code=400, detail="Invalid Base L2 transaction hash format")
+        # Check against BillingTopupReceipt to prevent Replay / Double-Spending Attacks
+        existing_receipt = db.exec(select(BillingTopupReceipt).where(BillingTopupReceipt.tx_hash == str(tx_hash))).first()
+        if existing_receipt:
+            raise HTTPException(status_code=400, detail="Transaction hash already processed (Replay Attack Detected)")
+        # Record new receipt
+        new_receipt = BillingTopupReceipt(wallet_address=wallet.lower(), tx_hash=str(tx_hash), amount_usd=amount)
+        db.add(new_receipt)
         
     db_user = db.exec(select(User).where(User.wallet_address == wallet.lower())).first()
     if not db_user:

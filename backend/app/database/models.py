@@ -38,6 +38,13 @@ class TransactionRecord(SQLModel, table=True):
     bridge_fee_usd: float
     timestamp: datetime
 
+class BillingTopupReceipt(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    wallet_address: str = Field(index=True)
+    tx_hash: str = Field(unique=True, index=True)
+    amount_usd: float
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
 class BehaviorPattern(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="user.id")
