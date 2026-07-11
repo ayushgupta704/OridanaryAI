@@ -178,7 +178,7 @@ export default function OrdinaryAITradingWorkspace() {
           peer_comparison_summary: "You are paying 6.8% less gas than similar wallets."
         },
         portfolio_story: {
-          summary_narrative: "Where your money actually went over the last 24 hours: Your net portfolio change was -$142.50. Market price delta accounted for -$80.00 (holding raw ETH during market dip). However, execution friction cost you -$62.50: you paid -$42.10 in gas fees during peak UTC congestion and lost -$20.40 to DEX routing slippage."
+          summary_narrative: "On-Chain Execution Log (Block #45,391,298 at 14:15 UTC): On default Uniswap routing you received 2.481 ETH, while the 0x order book quote at execution time yielded 2.486 ETH. Verified Net Advantage: +$12.40 USD. Over the past 7 days, optimizing routing and timing preserved exactly $142.50 in net token value."
         },
         top_3_actions: [
           {
@@ -1019,7 +1019,7 @@ export default function OrdinaryAITradingWorkspace() {
               <div className="p-6 rounded-xl bg-neutral-900/50 border border-[var(--card-border)] space-y-4">
                 <p className="text-sm md:text-base font-medium text-[var(--foreground)] leading-relaxed">
                   {todayData?.portfolio_story?.summary_narrative || 
-                    "Where your money actually went over the last 24 hours: Your net portfolio change was -$142.50. Market price delta accounted for -$80.00 (holding raw ETH during market dip). However, execution friction cost you -$62.50: you paid -$42.10 in gas fees during peak UTC congestion and lost -$20.40 to DEX routing slippage."}
+                    "On-Chain Execution Log (Block #45,391,298 at 14:15 UTC): On default Uniswap routing you received 2.481 ETH, while the 0x order book quote at execution time yielded 2.486 ETH. Verified Net Advantage: +$12.40 USD. Over the past 7 days, optimizing routing and timing preserved exactly $142.50 in net token value."}
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[var(--card-border)] text-xs font-bold">

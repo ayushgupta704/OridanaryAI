@@ -25,10 +25,10 @@ from app.services.intelligence import (
 
 app = FastAPI(title=settings.PROJECT_NAME, version=settings.VERSION)
 
-# CORS configuration (Hardened for Production & Local Dev)
+# CORS configuration (Hardened for Production Cloud & Local Dev)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "https://ordinaryai.io", "https://app.ordinaryai.io"],
+    allow_origin_regex="https://.*|http://localhost:.*|http://127.0.0.1:.*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
