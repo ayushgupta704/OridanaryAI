@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useAccount, useDisconnect } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { 
-  Sun, Moon, Key, ShieldCheck, Zap, Activity, Award, TrendingUp, 
+  Key, ShieldCheck, Zap, Activity, Award, TrendingUp, 
   AlertTriangle, CheckCircle2, Clock, ArrowRight, RefreshCw, 
   HelpCircle, Layers, BarChart3, Lock, ShieldAlert, Cpu, Bell, Shield, Wallet
 } from "lucide-react";
@@ -35,8 +35,7 @@ export default function OrdinaryAITradingWorkspace() {
   const { address, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
   
-  // Theme & Session State
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // Session State
   const [mockConnectedAddress, setMockConnectedAddress] = useState<string | null>(null);
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [licenseKeyInput, setLicenseKeyInput] = useState("");
@@ -85,8 +84,6 @@ export default function OrdinaryAITradingWorkspace() {
   useEffect(() => {
     const savedKey = localStorage.getItem("ordinary_ai_license");
     const savedWallet = localStorage.getItem("ordinary_ai_wallet");
-    const savedTheme = localStorage.getItem("ordinary_ai_theme") as "dark" | "light";
-    if (savedTheme) setTheme(savedTheme);
     if (savedKey && savedWallet) {
       setMockConnectedAddress(savedWallet);
       setIsAuthorized(true);
@@ -99,12 +96,6 @@ export default function OrdinaryAITradingWorkspace() {
     }
   }, [isAuthorized, activeAddress]);
 
-  const toggleTheme = () => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    localStorage.setItem("ordinary_ai_theme", nextTheme);
-    triggerToast(`🎨 Switched to ${nextTheme.toUpperCase()} theme mode.`);
-  };
 
   const handleDevBypass = () => {
     setMockConnectedAddress("0x71C...89A0");
@@ -270,17 +261,10 @@ export default function OrdinaryAITradingWorkspace() {
 
   if (!isAuthorized) {
     return (
-      <div className={`flex min-h-screen items-center justify-center bg-[var(--background)] text-[var(--foreground)] ${theme === "light" ? "light-theme" : ""} transition-colors`}>
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-[var(--foreground)] transition-colors">
         <div className="w-full max-w-md glass-panel p-8 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-accent" />
           <div className="text-center mb-8 flex flex-col items-center">
-            <button 
-              onClick={toggleTheme}
-              className="self-end p-2 bg-[var(--card-bg)] hover:bg-neutral-800/20 border border-[var(--card-border)] rounded-lg text-[var(--foreground)] transition-colors mb-4 cursor-pointer"
-              title="Toggle Light/Dark Theme"
-            >
-              {theme === "dark" ? <Sun className="h-4.5 w-4.5 text-amber-400" /> : <Moon className="h-4.5 w-4.5 text-indigo-600" />}
-            </button>
             <div className="h-12 w-12 rounded-xl bg-gradient-accent flex items-center justify-center font-black text-2xl text-white shadow-lg shadow-orange-500/20 mb-3">O</div>
             <h1 className="text-3xl font-black tracking-tight text-gradient mb-2">OrdinaryAI</h1>
             <p className="text-xs text-muted-custom font-medium uppercase tracking-wider">Trading & Execution Workspace</p>
@@ -335,7 +319,7 @@ export default function OrdinaryAITradingWorkspace() {
   }
 
   return (
-    <div className={`flex min-h-screen bg-[var(--background)] text-[var(--foreground)] ${theme === "light" ? "light-theme" : ""} transition-colors relative`}>
+    <div className="flex min-h-screen bg-[var(--background)] text-[var(--foreground)] transition-colors relative">
       
       {/* Live Action Toast Banner */}
       {toastMessage && (
@@ -575,13 +559,6 @@ export default function OrdinaryAITradingWorkspace() {
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span className="font-mono font-medium truncate max-w-[120px]">{activeAddress}</span>
             </div>
-            <button 
-              onClick={toggleTheme}
-              className="p-2 hover:bg-neutral-800/20 rounded-lg text-muted-custom hover:text-[var(--foreground)] transition-colors cursor-pointer"
-              title="Toggle Light/Dark Theme"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-indigo-600" />}
-            </button>
           </div>
           
           <button
